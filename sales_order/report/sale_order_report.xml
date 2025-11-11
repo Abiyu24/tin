@@ -1,0 +1,39 @@
+
+<odoo>
+    <report
+        id="action_report_sale_order"
+        model="sale.order"
+        string="Sale Order Report"
+        report_type="qweb-pdf"
+        name="custom_sale_order.report_sale_order_custom"
+        file="custom_sale_order.report_sale_order_custom"
+        menu="True"
+    />
+    <template id="report_sale_order" inherit_id="sale.report_sale_order">
+        <xpath expr="//div[@class='page']/div[hasclass('header')]" position="after">
+            <div class="row mt-3">
+                <div class="col-12">
+                    <h3>Batch Information</h3>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Batch</th>
+                                <th>Expiration Date</th>
+                                <th>Quantity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="doc.order_line" t-as="line">
+                                <td><span t-field="line.product_id.display_name"/></td>
+                                <td><span t-field="line.lot_id.name"/></td>
+                                <td><span t-field="line.expiration_date"/></td>
+                                <td><span t-field="line.product_uom_qty"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

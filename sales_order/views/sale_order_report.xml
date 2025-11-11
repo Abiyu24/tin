@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <report
+        id="action_report_sale_order_custom"
+        model="sale.order"
+        string="Custom Sale Order/Quotation Report"
+        report_type="qweb-pdf"
+        name="custom_sale_order.report_sale_order_custom"
+        file="custom_sale_order.report_sale_order_custom"
+        menu="True"
+    />
+    <template id="report_sale_order_custom">
+        <t t-if="docs">
+            <t t-call="web.html_container">
+                <t t-call="web.internal_layout">
+                    <t t-foreach="docs" t-as="doc">
+                        <div class="page">
+                            <!-- Dynamic Title -->
+                            <h2 t-if="doc.state in ('draft', 'sent')">Sales Quotation <span t-field="doc.name"/></h2>
+                            <h2 t-if="doc.state not in ('draft', 'sent')">Sales Order <span t-field="doc.name"/></h2>
+                            <!-- Company and Customer Info -->
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong><span t-field="doc.company_id.name"/></strong><br/>
+                                    <span t-field="doc.company_id.street"/><br/>
+                                    <span t-field="doc.company_id.city"/> <span t-field="doc.company_id.state_id.code"/> <span t-field="doc.company_id.zip"/><br/>
+                                    <span t-field="doc.company_id.country_id.name"/><br/>
+                                    Tax ID: <span t-field="doc.company_id.vat"/>
+                                </div>
+                                <div class="col-6 text-right">
+                                    <strong>Customer:</strong><br/>
+                                    <span t-field="doc.partner_id.name"/><br/>
+                                    <span t-field="doc.partner_id.street"/><br/>
+                                    <span t-field="doc.partner_id.city"/> <span t-field="doc.partner_id.state_id.code"/> <span t-field="doc.partner_id.zip"/><br/>
+                                    <span t-field="doc.partner_id.country_id.name"/>
+                                </div>
+                            </div>
+                            <!-- Order Details -->
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <strong>Order #:</strong> <span t-field="doc.name"/><br/>
+                                    <strong>Order Date:</strong> <span t-field="doc.date_order" t-options="{'widget': 'date'}"/><br/>
+                                    <strong>Salesperson:</strong> <span t-field="doc.user_id.name"/>
+                                </div>
+                            </div>
+                            <!-- Product Lines -->
+                            <table class="table table-bordered mt-4">
+                                <thead>
+                                    <tr>
+                                        <th>Description</th>
+                                        <th>Quantity</th>
+                                        <th>Unit Price</th>
+                                        <th>Taxes</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="doc.order_line" t-as="line">
+                                        <tr>
+                                            <td><span t-field="line.product_id.display_name"/></td>
+                                            <td><span t-field="line.product_uom_qty"/> <span t-field="line.product_uom.name"/></td>
+                                            <td><span t-field="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                                            <td><t t-esc="', '.join(line.tax_id.mapped('name'))" t-options="{'default': ''}"/></td>
+                                            <td><span t-field="line.price_total" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                            <!-- Totals -->
+                            <div class="row">
+                                <div class="col-6 offset-6">
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <td><strong>Untaxed Amount</strong></td>
+                                            <td class="text-right"><span t-field="doc.amount_untaxed" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                                        </tr>
+                                        <t t-foreach="doc.amount_by_group" t-as="amount_by_group">
+                                            <tr>
+                                                <td><span t-esc="amount_by_group[0]"/></td>
+                                                <td class="text-right"><span t-esc="amount_by_group[1]" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                                            </tr>
+                                        </t>
+                                        <tr>
+                                            <td><strong>Total</strong></td>
+                                            <td class="text-right"><span t-field="doc.amount_total" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            <!-- Batch Information -->
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h3>Batch Information</h3>
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Product</th>
+                                                <th>Batch Number</th>
+                                                <th>Expiration Date</th>
+                                                <th>Quantity</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="doc.order_line.filtered(lambda l: l.product_id.tracking in ('lot', 'serial'))" t-as="line">
+                                                <tr>
+                                                    <td><span t-field="line.product_id.display_name"/></td>
+                                                    <td><span t-field="line.lot_id.name" t-options="{'widget': 'text', 'default': 'N/A'}"/></td>
+                                                    <td><span t-field="line.expiration_date" t-options="{'widget': 'date', 'default': 'N/A'}"/></td>
+                                                    <td><span t-field="line.product_uom_qty"/></td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

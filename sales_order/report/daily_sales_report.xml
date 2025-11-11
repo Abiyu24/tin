@@ -1,0 +1,41 @@
+
+
+<odoo>
+    <report
+        id="action_report_daily_sales"
+        model="sale.order"
+        string="Daily Sales Report"
+        report_type="qweb-pdf"
+        name="custom_sale_order.report_daily_sales"
+        file="custom_sale_order.report_daily_sales"
+        menu="True"
+    />
+    <template id="report_daily_sales">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <div class="page">
+                    <h2>Daily Sales Report: <t t-esc="doc.name"/></h2>
+                    <p>Customer: <t t-esc="doc.partner_id.name"/></p>
+                    <p>Total Sales Amount: <t t-esc="doc.daily_sales_amount" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></p>
+                    <h3>Order Lines</h3>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Price Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="doc.order_line" t-as="line">
+                                <td><span t-field="line.product_id.display_name"/></td>
+                                <td><span t-field="line.product_uom_qty"/></td>
+                                <td><span t-field="line.price_total" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

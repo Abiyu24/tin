@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Daily Sales Report Tree View -->
+    <record id="view_daily_sales_report_tree" model="ir.ui.view">
+        <field name="name">daily.sales.report.tree</field>
+        <field name="model">daily.sales.report</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="date"/>
+                <field name="customer_id"/>
+                <field name="product_id"/>
+                <!--field name="lot_id"/-->
+                <field name="quantity"/>
+                <field name="amount"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Daily Sales Report Search View -->
+    <record id="view_daily_sales_report_search" model="ir.ui.view">
+        <field name="name">daily.sales.report.search</field>
+        <field name="model">daily.sales.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <filter name="today" string="Today" domain="[('date','=',current_date)]"/>
+                <filter name="this_week" string="This Week" domain="[('date','>=',context_today().strftime('%Y-%m-01'))]"/>
+                <filter name="this_month" string="This Month" domain="[('date','>=',context_today().strftime('%Y-%m-01'))]"/>
+                <field name="product_id"/>
+                <field name="customer_id"/>
+                <!--field name="lot_id"/-->
+            </search>
+        </field>
+    </record>
+
+    <!-- Action for Daily Sales Report -->
+    <record id="action_daily_sales_report" model="ir.actions.act_window">
+        <field name="name">Daily Sales Report</field>
+        <field name="res_model">daily.sales.report</field>
+        <field name="view_mode">tree,pivot,graph</field>
+        <field name="search_view_id" ref="view_daily_sales_report_search"/>
+    </record>
+
+    <!-- Menu Item for Daily Sales Report -->
+    <menuitem id="menu_daily_sales_report"
+              name="Daily Sales Report"
+              parent="sale.menu_sale_report"
+              action="action_daily_sales_report"
+              sequence="20"/>
+</odoo>

@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sale_order_custom,sale.order.custom,model_sale_order,base.group_user,1,1,1,1
+access_daily_sales_report,daily.sales.report,model_daily_sales_report,base.group_user,1,0,0,0
+access_sale_order_report,sale.order.report,model_sale_order,base.group_user,1,0,0,0
+access_account_move,account.move,model_account_move,base.group_user,1,1,1,1
+access_account_move_line,account.move.line,model_account_move_line,base.group_user,1,1,1,1
